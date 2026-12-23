@@ -1,11 +1,11 @@
-val admobAppId = providers.gradleProperty("ADMOB_APP_ID").orElse("").get()
-val admobBannerAdUnitId = providers.gradleProperty("ADMOB_BANNER_AD_UNIT_ID").orElse("").get()
-val releaseAdsConfigured = admobAppId.isNotBlank() && admobBannerAdUnitId.isNotBlank()
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+val admobAppId = providers.gradleProperty("ADMOB_APP_ID").orElse("").get()
+val admobBannerAdUnitId = providers.gradleProperty("ADMOB_BANNER_AD_UNIT_ID").orElse("").get()
+val releaseAdsConfigured = admobAppId.isNotBlank() && admobBannerAdUnitId.isNotBlank()
 
 android {
     namespace = "com.englishmaster.app"
