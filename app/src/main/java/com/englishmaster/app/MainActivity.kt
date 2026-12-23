@@ -23,6 +23,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.RequestConfiguration
 
 class MainActivity : Activity() {
 
@@ -77,9 +78,19 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MobileAds.initialize(this) {
-            runOnUiThread {
-                adsInitialized = true
+        if (BuildConfig.ADS_ENABLED) {
+            val childDirectedAds = RequestConfiguration.Builder()
+                .setTagForChildDirectedTreatment(
+                    RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE
+                )
+                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
+                .build()
+            MobileAds.setRequestConfiguration(childDirectedAds)
+
+            MobileAds.initialize(this) {
+                runOnUiThread {
+                    adsInitialized = true
+                }
             }
         }
 
@@ -103,7 +114,7 @@ class MainActivity : Activity() {
     private fun createBannerAd(): AdView {
         return AdView(this).apply {
             setAdSize(AdSize.BANNER)
-            adUnitId = "ca-app-pub-3940256099942544/6300978111"
+            adUnitId = BuildConfig.BANNER_AD_UNIT_ID
             loadAd(AdRequest.Builder().build())
         }
     }
@@ -476,20 +487,21 @@ class MainActivity : Activity() {
             )
         )
 
-        // Reuse the same AdView instead of creating a new one
-        val ad = getBannerAd()
+        // Release builds keep ads disabled until real AdMob IDs are configured.
+        if (BuildConfig.ADS_ENABLED) {
+            val ad = getBannerAd()
+            (ad.parent as? ViewGroup)?.removeView(ad)
 
-        (ad.parent as? ViewGroup)?.removeView(ad)
-
-        root.addView(
-            ad,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        )
+            root.addView(
+                ad,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = Gravity.CENTER_HORIZONTAL
+                }
+            )
+        }
 
         setContentView(root)
         return content
